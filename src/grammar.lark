@@ -1,0 +1,29 @@
+start: statement*
+?statement: declaration | value
+declaration: _LET NAME "=" value
+
+?value: NUMBER -> number
+      | array
+      | expression
+array: LIST "(" [value ("," value)*] ")"
+
+?expression: ".[" ARITH operand operand "]." -> arithmetic
+           | ".[" _LEN operand "]."         -> length
+?operand: value
+        | INTEGER -> number
+        | (NAME | LIST) -> reference
+
+_LET.2: /let(?![_a-zA-Z0-9])/
+LIST.2: /list(?![_a-zA-Z0-9])/
+_LEN: /len(?:\(\))?(?![_a-zA-Z0-9])/
+ARITH: "+" | "-" | "*"
+NUMBER.2: /\d+\.\d*/
+INTEGER: /\d+/
+NAME: /[_a-zA-Z][_a-zA-Z0-9]*/
+LINE_COMMENT: /;[^\r\n]*/
+BLOCK_COMMENT: /\|#[\s\S]*?#\|/
+
+%import common.WS
+%ignore WS
+%ignore LINE_COMMENT
+%ignore BLOCK_COMMENT
