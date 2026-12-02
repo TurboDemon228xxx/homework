@@ -26,6 +26,16 @@ def calculate(operation, left, right):
         return OPERATIONS[operation](left, right)
 
 
+def evaluate_arithmetic(children, constants):
+    """Посчитать оба аргумента и применить числовую операцию."""
+    operation, left, right = children
+    left = evaluate(left, constants)
+    right = evaluate(right, constants)
+    if isinstance(left, list) or isinstance(right, list):
+        fail(f"операция {operation} ожидает два числа", operation)
+    return calculate(operation, left, right)
+
+
 def evaluate(node, constants):
     """Получить число или массив с вычисленными элементами."""
     kind = node.data
@@ -45,12 +55,7 @@ def evaluate(node, constants):
         if not isinstance(value, list):
             fail("len ожидает массив", node.meta)
         return Decimal(len(value))
-    operation, left, right = children
-    left = evaluate(left, constants)
-    right = evaluate(right, constants)
-    if isinstance(left, list) or isinstance(right, list):
-        fail(f"операция {operation} ожидает два числа", operation)
-    return calculate(operation, left, right)
+    return evaluate_arithmetic(children, constants)
 
 
 def evaluate_program(tree):
